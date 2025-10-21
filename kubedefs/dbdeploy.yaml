@@ -1,0 +1,35 @@
+apiVersion: v1
+kind: Deployment
+metadata:
+  name: vprodb
+  labels:
+    app: vprodb
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vprodb
+  template:
+    metadata:
+      labels:
+        app: vprodb
+    spec:
+      containers:
+        - name: vprodb
+          image: vprocontainers/vprofiledb
+          volumeMounts:
+            - name: vpro-db-data
+              mountPath: /var/lib/mysql
+          ports:
+            - name: vprodb-port
+              containerPort: 3306
+          env: 
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secret # Reference to the Secret defined in secret.yaml line 4
+                  key: db-pass # Reference to the db-pass key in the secret.yaml line 7
+      volumes:
+        - name: vpro-db-data # this voloume will map to /var/lib/mysql in the container
+          persistentVolumeClaim:
+            claimName: db-pv-claim # Reference to the PVC defined in dbpvc.yaml line 4
